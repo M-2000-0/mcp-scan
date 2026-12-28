@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mcp-scan — Free MCP Security Audit</title>
+  <meta name="description" content="Free, client-side security audit for MCP configs and tool definitions. Paste your config, get a score and fixes. Nothing leaves your browser.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="mcp-scan — Free MCP Security Audit">
+  <meta property="og:description" content="Paste an MCP config. Get a security score, findings, and fixes. Runs 100% in your browser — nothing leaves the page.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://m-2000-0.github.io/mcp-scan/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="mcp-scan — Free MCP Security Audit">
+  <meta name="twitter:description" content="Paste an MCP config. Get a security score, findings, and fixes. Runs 100% in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2l7 3v5c0 5.25-3.5 8.75-7 10-3.5-1.25-7-4.75-7-10V5l7-3z' stroke='%237ee787' stroke-width='1.5'/%3E%3Cpath d='M9 12l2 2 4-5' stroke='%237ee787' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l7 3v5c0 5.25-3.5 8.75-7 10-3.5-1.25-7-4.75-7-10V5l7-3z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">mcp-scan</div>
+          <div class="brand-tag">MCP security audit</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="trust-pill" title="All analysis happens locally in your browser. No data is sent anywhere.">
+          <span class="trust-dot"></span>
+          runs locally · no upload
+        </span>
+        <a class="ghost-link" href="https://github.com/M-2000-0/mcp-scan" id="repoLink" target="_blank" rel="noreferrer" aria-label="GitHub repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.95c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Free · Open source · Client-side</p>
+        <h1>Find the risky parts of your <span class="accent">MCP config</span>.</h1>
+        <p class="hero-sub">Paste an MCP config or tool schema. Get a security score, concrete findings, and fixes — in seconds. Your config never leaves this page.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="panel input-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Config / tool JSON</h2>
+              <p class="panel-sub">Supports <code>mcpServers</code> config, Cursor/VS Code MCP config, or a <code>tools/list</code> schema.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-ghost" id="btnSample" type="button">Load risky sample</button>
+              <button class="btn btn-ghost" id="btnSafe" type="button">Load safe sample</button>
+              <label class="btn btn-ghost file-label" for="fileInput">Drop / open file<input id="fileInput" type="file" accept=".json,.txt,.md,.yaml,.yml" hidden></label>
+            </div>
+          </div>
+          <div class="editor-wrap" id="dropZone">
+            <textarea id="input" spellcheck="false" placeholder="Paste your MCP config here, e.g.&#10;&#10;{&#10;  &quot;mcpServers&quot;: {&#10;    &quot;my-server&quot;: {&#10;      &quot;command&quot;: &quot;npx&quot;,&#10;      &quot;args&quot;: [&quot;-y&quot;, &quot;some-mcp-server&quot;]&#10;    }&#10;  }&#10;}"></textarea>
+            <div class="drop-hint" id="dropHint">Drop a config file</div>
+          </div>
+          <div class="input-foot">
+            <div class="input-meta" id="inputMeta">0 chars · Ctrl/⌘ + Enter to scan</div>
+            <div class="input-foot-actions">
+              <button class="btn btn-ghost" id="btnClear" type="button">Clear</button>
+              <button class="btn btn-primary" id="btnScan" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.36 5.36l-2.12-2.12M8.76 8.76 6.64 6.64m10.72 0-2.12 2.12M8.76 15.24l-2.12 2.12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Scan config
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel score-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Security score</h2>
+              <p class="panel-sub">Pattern-based audit. Catches risky signals, not proof of safety.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-ghost" id="btnCopy" type="button">Copy summary</button>
+              <button class="btn btn-ghost" id="btnExport" type="button">Export report</button>
+            </div>
+          </div>
+
+          <div class="score-body">
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" class="ring-track"></circle>
+                <circle cx="60" cy="60" r="52" class="ring-fill" id="ringFill"></circle>
+              </svg>
+              <div class="score-center">
+                <div class="score-number" id="scoreNumber">—</div>
+                <div class="score-grade" id="scoreGrade">awaiting scan</div>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div class="verdict" id="verdict">Paste a config to audit.</div>
+              <div class="stat-row">
+                <div class="stat"><span class="stat-num sev-high" id="statHigh">0</span><span class="stat-label">high</span></div>
+                <div class="stat"><span class="stat-num sev-med" id="statMed">0</span><span class="stat-label">medium</span></div>
+                <div class="stat"><span class="stat-num sev-low" id="statLow">0</span><span class="stat-label">low</span></div>
+                <div class="stat"><span class="stat-num sev-info" id="statInfo">0</span><span class="stat-label">info</span></div>
+              </div>
+              <div class="scope-line" id="scopeLine">0 servers · 0 tools scanned</div>
+            </div>
+          </div>
+
+          <div class="share-card" id="shareCard">
+            <div class="share-label">Share card</div>
+            <div class="share-text" id="shareText">mcp-scan: scan your MCP config for risky patterns — free, local, no upload.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel findings-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Findings</h2>
+            <p class="panel-sub" id="findingsSub">Rules check supply chain, execution surface, secrets, network exposure, and prompt-injection smells.</p>
+          </div>
+          <div class="filter-row" id="filters">
+            <button class="filter active" data-filter="all" type="button">All</button>
+            <button class="filter" data-filter="high" type="button">High</button>
+            <button class="filter" data-filter="medium" type="button">Medium</button>
+            <button class="filter" data-filter="low" type="button">Low</button>
+            <button class="filter" data-filter="info" type="button">Info</button>
+          </div>
+        </div>
+        <div id="findings" class="findings">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M9 11l2 2 4-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 11-16 0 8 8 0 0116 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <div class="empty-title">No scan yet</div>
+            <div class="empty-sub">Load the sample or paste your own config, then hit <strong>Scan config</strong>.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rules-panel">
+        <details>
+          <summary class="rules-summary">
+            <span>Rules <span class="rules-count" id="rulesCount"></span></span>
+            <span class="rules-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="rules-body" id="rulesList"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="footer-brand">mcp-scan</span>
+        <span class="footer-sep">·</span>
+        <span>Free &amp; open source (MIT)</span>
+        <span class="footer-sep">·</span>
+        <span>Static audit — not a runtime guarantee</span>
+      </div>
+      <div class="footer-right">
+        <span>Nothing leaves your browser.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
